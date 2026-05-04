@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ylunnia — Ritual de Autocuidado</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --lil: #7c3aed;
+  --lil-light: #ede9fe;
+  --lil-mid: #a78bfa;
+  --lil-dark: #4c1d95;
+  --black: #1a1a1a;
+  --muted: #6b7280;
+  --surface: #ffffff;
+  --bg: #f9f7ff;
+  --border: rgba(0,0,0,0.08);
+}
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, #f3e8ff 0%, #fdf4ff 50%, #e9f5f0 100%);
+  min-height: 100vh;
+  color: var(--black);
+}
+
+/* Animated butterflies */
+.butterfly {
+  position: fixed;
+  font-size: 18px;
+  opacity: 0.5;
+  animation: floatUp linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.b1 { left: 8%;  animation-duration: 18s; animation-delay: 0s; }
+.b2 { left: 40%; animation-duration: 22s; animation-delay: 6s; }
+.b3 { left: 70%; animation-duration: 16s; animation-delay: 3s; }
+.b4 { left: 90%; animation-duration: 24s; animation-delay: 10s; }
+@keyframes floatUp {
+  0%   { transform: translateY(105vh) rotate(-10deg); opacity: 0; }
+  10%  { opacity: 0.5; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(-10vh) rotate(10deg); opacity: 0; }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+/* Header */
+.header { text-align: center; padding: 1.5rem 0 1.25rem; }
+.header .icons { font-size: 20px; letter-spacing: 8px; margin-bottom: 8px; }
+.header h1 { font-size: 28px; font-weight: 300; letter-spacing: 6px; color: var(--lil-dark); }
+.header p { font-size: 13px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+
+/* Nav */
+.nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+.nav-btn {
+  padding: 6px 16px;
+  font-size: 13px;
+  border-radius: 20px;
+  border: 1px solid #c4b5fd;
+  background: rgba(255,255,255,0.7);
+  color: var(--lil);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  backdrop-filter: blur(4px);
+}
+.nav-btn:hover { background: var(--lil-light); }
+.nav-btn.active { background: var(--lil); color: white; border-color: var(--lil); }
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Cards */
+.card {
+  background: rgba(255,255,255,0.88);
+  border: 0.5px solid rgba(167,139,250,0.25);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  backdrop-filter: blur(8px);
+}
+.card + .card,
+.grid2 + .card { margin-top: 12px; }
+.card-accent { border-left: 3px solid var(--lil-mid); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid2-single { grid-template-columns: 1fr; }
+
+/* Section title */
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--lil);
+  margin-bottom: 10px;
+}
+
+/* Checklist */
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 0.5px solid rgba(0,0,0,0.06);
+  font-size: 14px;
+  color: var(--black);
+  cursor: pointer;
+}
+.check-item:last-of-type { border-bottom: none; }
+.check-item input[type=checkbox] {
+  accent-color: var(--lil);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+/* Progress */
+.progress-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.progress-bar { flex: 1; height: 5px; background: #e9d5ff; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--lil); transition: width 0.4s ease; }
+.progress-label { font-size: 12px; color: var(--muted); min-width: 34px; text-align: right; }
+
+/* Tip box */
+.tip-box {
+  background: var(--lil-light);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--lil-dark);
+  margin-top: 12px;
+  line-height: 1.6;
+  border-left: 3px solid var(--lil-mid);
+}
+
+/* Calendar */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.month-nav button {
+  background: none;
+  border: 1px solid #c4b5fd;
+  border-radius: 50%;
+  width: 30px; height: 30px;
+  cursor: pointer;
+  color: var(--lil);
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.month-nav button:hover { background: var(--lil-light); }
+.month-nav span { font-size: 14px; font-weight: 600; color: var(--black); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-header { font-size: 11px; color: var(--muted); text-align: center; padding: 4px 0; font-weight: 600; }
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--black);
+}
+.cal-day.empty { opacity: 0; pointer-events: none; }
+.cal-day.today { background: var(--lil); color: white; font-weight: 600; }
+.cal-day.marked-hidra { background: #ddd6fe; color: var(--lil-dark); font-weight: 500; }
+.cal-day.marked-nutri { background: #bbf7d0; color: #166534; font-weight: 500; }
+.cal-day.marked-recons { background: #fce7f3; color: #9d174d; font-weight: 500; }
+.cal-day:hover:not(.empty):not(.today) { background: var(--lil-light); }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+/* Schedule */
+.sched-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid rgba(0,0,0,0.06);
+  font-size: 13px;
+}
+.sched-row:last-child { border-bottom: none; }
+.sched-week {
+  font-weight: 700;
+  font-size: 11px;
+  min-width: 64px;
+  color: var(--lil);
+  padding-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sched-detail { flex: 1; color: var(--black); line-height: 1.6; }
+.step-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-right: 4px;
+}
+.step-hidra  { background: #ddd6fe; color: var(--lil-dark); }
+.step-nutri  { background: #bbf7d0; color: #166534; }
+.step-recons { background: #fce7f3; color: #9d174d; }
+
+/* Meta items */
+.meta-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 0.5px solid rgba(0,0,0,0.06);
+}
+.meta-item:last-child { border-bottom: none; }
+.meta-item .check-item { border: none; padding: 0; margin: 0; }
+
+/* Reset button */
+.reset-btn {
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 11px;
+  border: 1px solid #c4b5fd;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.7);
+  color: var(--lil);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  transition: all 0.2s;
+  backdrop-filter: blur(4px);
+}
+.reset-btn:hover { background: var(--lil-light); }
+</style>
+</head>
+<body>
+
+<div class="butterfly b1">🦋</div>
+<div class="butterfly b2">🌸</div>
+<div class="butterfly b3">🦋</div>
+<div class="butterfly b4">🌿</div>
+
+<div class="app">
+
+  <div class="header">
+    <div class="icons">🌸 🦋 🌿</div>
+    <h1>Ylunnia</h1>
+    <p>seu ritual de autocuidado</p>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab(this,'cabelo')">Cabelo</button>
+    <button class="nav-btn" onclick="switchTab(this,'cronograma')">Cronograma</button>
+    <button class="nav-btn" onclick="switchTab(this,'calendario')">Calendário</button>
+    <button class="nav-btn" onclick="switchTab(this,'pele')">Skincare</button>
+    <button class="nav-btn" onclick="switchTab(this,'saude')">Saúde</button>
+    <button class="nav-btn" onclick="switchTab(this,'metas')">Metas</button>
+  </div>
+
+  <!-- CABELO -->
+  <div id="cabelo" class="panel active">
+    <div class="grid2">
+      <div class="card card-accent" style="border-left-color:#a78bfa;">
+        <div class="section-title">💧 Hidratação</div>
+        <label class="check-item"><input type="checkbox" data-id="c0"><span>Shampoo suave</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c1"><span>Máscara hidratante</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c2"><span>Boost de hidratação</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c3"><span>Leave-in finalizador</span></label>
+        <div class="progress-row"><div class="progress-bar"><div class="progress-fill" id="prog-hidra" style="width:0%"></div></div><span class="progress-label" id="pct-hidra">0%</span></div>
+      </div>
+      <div class="card card-accent" style="border-left-color:#4ade80;">
+        <div class="section-title">🥑 Nutrição</div>
+        <label class="check-item"><input type="checkbox" data-id="c4"><span>Blend de óleos</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c5"><span>Manteiga capilar</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c6"><span>Óleo finalizador</span></label>
+        <div class="progress-row"><div class="progress-bar"><div class="progress-fill" id="prog-nutri" style="width:0%;background:#4ade80"></div></div><span class="progress-label" id="pct-nutri">0%</span></div>
+      </div>
+    </div>
+    <div class="card card-accent" style="border-left-color:#f472b6;margin-top:12px;">
+      <div class="section-title">💪 Reconstrução</div>
+      <div class="grid2" style="gap:6px;">
+        <label class="check-item"><input type="checkbox" data-id="c7"><span>Máscara proteica</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c8"><span>Ampola reconstrutora</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c9"><span>Proteína vegetal</span></label>
+        <label class="check-item"><input type="checkbox" data-id="c10"><span>Escova modeladora</span></label>
+      </div>
+      <div class="progress-row"><div class="progress-bar"><div class="progress-fill" id="prog-recons" style="width:0%;background:#f472b6"></div></div><span class="progress-label" id="pct-recons">0%</span></div>
+    </div>
+    <div class="tip-box">🌿 Dica: alterne etapas por semana — não use hidratação e reconstrução no mesmo dia para não sobrecarregar os fios.</div>
+  </div>
+
+  <!-- CRONOGRAMA -->
+  <div id="cronograma" class="panel">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="section-title">📅 Cronograma capilar mensal</div>
+      <div class="sched-row">
+        <div class="sched-week">Semana 1</div>
+        <div class="sched-detail"><span class="step-tag step-hidra">Hidratação</span> Shampoo suave + máscara hidratante + leave-in. Foco em repor água dos fios.</div>
+      </div>
+      <div class="sched-row">
+        <div class="sched-week">Semana 2</div>
+        <div class="sched-detail"><span class="step-tag step-nutri">Nutrição</span> Shampoo + blend de óleos + manteiga. Selar a hidratação com lipídios.</div>
+      </div>
+      <div class="sched-row">
+        <div class="sched-week">Semana 3</div>
+        <div class="sched-detail"><span class="step-tag step-recons">Reconstrução</span> Máscara proteica + ampola. Repor proteínas e fortalecer a estrutura do fio.</div>
+      </div>
+      <div class="sched-row">
+        <div class="sched-week">Semana 4</div>
+        <div class="sched-detail"><span class="step-tag step-hidra">Hidratação</span> + <span class="step-tag step-nutri">Nutrição</span> Semana de selamento — hidra leve + óleo finalizador. Preparar para o próximo ciclo.</div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="section-title">🔬 Diagnóstico dos fios</div>
+        <label class="check-item"><input type="checkbox" data-id="d0"><span>Teste de porosidade</span></label>
+        <label class="check-item"><input type="checkbox" data-id="d1"><span>Fios ressecados</span></label>
+        <label class="check-item"><input type="checkbox" data-id="d2"><span>Fios com quebra</span></label>
+        <label class="check-item"><input type="checkbox" data-id="d3"><span>Química recente</span></label>
+      </div>
+      <div class="card">
+        <div class="section-title">📦 Produtos em uso</div>
+        <label class="check-item"><input type="checkbox" data-id="d4"><span>Shampoo co-wash</span></label>
+        <label class="check-item"><input type="checkbox" data-id="d5"><span>Sem sulfato</span></label>
+        <label class="check-item"><input type="checkbox" data-id="d6"><span>Difusor disponível</span></label>
+        <label class="check-item"><input type="checkbox" data-id="d7"><span>Protetor térmico</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDÁRIO -->
+  <div id="calendario" class="panel">
+    <div class="card">
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">&#8592;</button>
+        <span id="month-label"></span>
+        <button onclick="changeMonth(1)">&#8594;</button>
+      </div>
+      <div class="cal-grid" id="cal-headers"></div>
+      <div class="cal-grid" id="cal-days" style="margin-top:4px;"></div>
+      <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;">
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa;"></div>Hidratação</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4ade80;"></div>Nutrição</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f472b6;"></div>Reconstrução</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7c3aed;"></div>Hoje</div>
+      </div>
+      <div id="cal-tip" class="tip-box" style="display:none;"></div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div class="section-title">📌 Marcar evento capilar</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="nav-btn active" id="mark-hidra" onclick="setMarkType('hidra')">Hidratação</button>
+        <button class="nav-btn" id="mark-nutri" onclick="setMarkType('nutri')">Nutrição</button>
+        <button class="nav-btn" id="mark-recons" onclick="setMarkType('recons')">Reconstrução</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);">Selecione o tipo acima e clique em um dia para marcar.</p>
+    </div>
+  </div>
+
+  <!-- PELE -->
+  <div id="pele" class="panel">
+    <div class="grid2">
+      <div class="card card-accent" style="border-left-color:#a78bfa;">
+        <div class="section-title">🌅 Rotina manhã</div>
+        <label class="check-item"><input type="checkbox" data-id="p0"><span>Limpeza facial suave</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p1"><span>Tônico hidratante</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p2"><span>Sérum vitamina C</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p3"><span>Hidratante FPS 30+</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p4"><span>Protetor solar</span></label>
+      </div>
+      <div class="card card-accent" style="border-left-color:#818cf8;">
+        <div class="section-title">🌙 Rotina noite</div>
+        <label class="check-item"><input type="checkbox" data-id="p5"><span>Demaquilante / óleo</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p6"><span>Limpeza profunda</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p7"><span>Tônico calmante</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p8"><span>Sérum noturno</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p9"><span>Hidratante noturno</span></label>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div class="section-title">✨ Cuidados semanais</div>
+      <div class="grid2" style="gap:6px;">
+        <label class="check-item"><input type="checkbox" data-id="p10"><span>Esfoliação (1-2x/sem)</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p11"><span>Máscara argila</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p12"><span>Máscara hidratante</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p13"><span>Massagem facial</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p14"><span>Gua sha / rolo de jade</span></label>
+        <label class="check-item"><input type="checkbox" data-id="p15"><span>Peeling enzimático</span></label>
+      </div>
+    </div>
+    <div class="tip-box">🌿 Vitamina C de manhã + retinol à noite — nunca juntos. Protetor solar todo dia, mesmo em dias nublados.</div>
+  </div>
+
+  <!-- SAÚDE -->
+  <div id="saude" class="panel">
+    <div class="grid2">
+      <div class="card card-accent" style="border-left-color:#4ade80;">
+        <div class="section-title">💧 Hidratação</div>
+        <label class="check-item"><input type="checkbox" data-id="s0"><span>1º copo ao acordar</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s1"><span>500ml antes do almoço</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s2"><span>500ml à tarde</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s3"><span>Meta 2L concluída</span></label>
+      </div>
+      <div class="card card-accent" style="border-left-color:#fb923c;">
+        <div class="section-title">🥗 Alimentação</div>
+        <label class="check-item"><input type="checkbox" data-id="s4"><span>Café da manhã</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s5"><span>Frutas / vegetais</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s6"><span>Menos ultraprocessados</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s7"><span>Vitaminas / suplementos</span></label>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px;">
+      <div class="card card-accent" style="border-left-color:#a78bfa;">
+        <div class="section-title">🧘 Bem-estar</div>
+        <label class="check-item"><input type="checkbox" data-id="s8"><span>Alongamento matinal</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s9"><span>Meditação</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s10"><span>Tempo ao ar livre</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s11"><span>Leitura / descanso</span></label>
+      </div>
+      <div class="card card-accent" style="border-left-color:#60a5fa;">
+        <div class="section-title">😴 Sono</div>
+        <label class="check-item"><input type="checkbox" data-id="s12"><span>Sem tela 30min antes</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s13"><span>Ambiente escuro</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s14"><span>7–9h de sono</span></label>
+        <label class="check-item"><input type="checkbox" data-id="s15"><span>Horário regular</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- METAS -->
+  <div id="metas" class="panel">
+    <div class="card">
+      <div class="section-title">🎯 Metas do dia</div>
+      <div class="meta-item">
+        <div><div style="font-size:14px;font-weight:500;">Treino</div><div style="font-size:12px;color:var(--muted);">Atividade física</div></div>
+        <label class="check-item"><input type="checkbox" data-id="m0"></label>
+      </div>
+      <div class="meta-item">
+        <div><div style="font-size:14px;font-weight:500;">Estudo</div><div style="font-size:12px;color:var(--muted);">Aprendizado diário</div></div>
+        <label class="check-item"><input type="checkbox" data-id="m1"></label>
+      </div>
+      <div class="meta-item">
+        <div><div style="font-size:14px;font-weight:500;">Organização</div><div style="font-size:12px;color:var(--muted);">Ambiente e tarefas</div></div>
+        <label class="check-item"><input type="checkbox" data-id="m2"></label>
+      </div>
+      <div class="meta-item">
+        <div><div style="font-size:14px;font-weight:500;">Skincare completo</div><div style="font-size:12px;color:var(--muted);">Manhã + noite</div></div>
+        <label class="check-item"><input type="checkbox" data-id="m3"></label>
+      </div>
+      <div class="meta-item">
+        <div><div style="font-size:14px;font-weight:500;">Cronograma capilar</div><div style="font-size:12px;color:var(--muted);">Etapa da semana</div></div>
+        <label class="check-item"><input type="checkbox" data-id="m4"></label>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div class="section-title">📊 Progresso geral de hoje</div>
+      <div id="weekly-summary" style="padding:4px 0;"></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">↺ Resetar checklist do dia</button>
+</div>
+
+<script>
+const GROUPS = {
+  hidra:  ['c0','c1','c2','c3'],
+  nutri:  ['c4','c5','c6'],
+  recons: ['c7','c8','c9','c10']
+};
+
+function switchTab(btn, tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateProgress(ids, fillId, pctId) {
+  const total = ids.length;
+  const done = ids.filter(id => {
+    const el = document.querySelector('[data-id="' + id + '"]');
+    return el && el.checked;
+  }).length;
+  const pct = Math.round((done / total) * 100);
+  const fill = document.getElementById(fillId);
+  const lbl  = document.getElementById(pctId);
+  if (fill) fill.style.width = pct + '%';
+  if (lbl)  lbl.textContent  = pct + '%';
+}
+
+function loadChecks() {
+  document.querySelectorAll('input[type=checkbox]').forEach(el => {
+    const id = el.dataset.id;
+    if (!id) return;
+    if (localStorage.getItem('ylunnia_' + id) === 'true') {
+      el.checked = true;
+      const li = el.closest('.check-item');
+      if (li) li.classList.add('done');
+    }
+    el.addEventListener('change', () => {
+      localStorage.setItem('ylunnia_' + id, el.checked);
+      const li = el.closest('.check-item');
+      if (li) { el.checked ? li.classList.add('done') : li.classList.remove('done'); }
+      refreshProgress();
+      refreshWeekly();
+    });
+  });
+}
+
+function refreshProgress() {
+  updateProgress(GROUPS.hidra,  'prog-hidra',  'pct-hidra');
+  updateProgress(GROUPS.nutri,  'prog-nutri',  'pct-nutri');
+  updateProgress(GROUPS.recons, 'prog-recons', 'pct-recons');
+}
+
+function refreshWeekly() {
+  const all  = document.querySelectorAll('input[type=checkbox]');
+  const total = all.length;
+  const done  = Array.from(all).filter(e => e.checked).length;
+  const pct   = Math.round((done / total) * 100);
+  const el = document.getElementById('weekly-summary');
+  if (!el) return;
+  el.innerHTML =
+    '<div style="font-size:32px;font-weight:300;color:var(--lil);text-align:center;padding:8px 0;">' + pct + '%</div>' +
+    '<div style="display:flex;align-items:center;gap:8px;">' +
+      '<div style="flex:1;height:8px;background:#e9d5ff;border-radius:4px;overflow:hidden;">' +
+        '<div style="height:100%;width:' + pct + '%;background:var(--lil);transition:width 0.4s;"></div>' +
+      '</div>' +
+    '</div>' +
+    '<div style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px;">' + done + ' de ' + total + ' tarefas concluídas hoje</div>';
+}
+
+function resetAll() {
+  document.querySelectorAll('input[type=checkbox]').forEach(el => {
+    el.checked = false;
+    const li = el.closest('.check-item');
+    if (li) li.classList.remove('done');
+    if (el.dataset.id) localStorage.removeItem('ylunnia_' + el.dataset.id);
+  });
+  refreshProgress();
+  refreshWeekly();
+}
+
+// Calendar
+let currentDate = new Date();
+let markType = 'hidra';
+let calEvents = {};
+try { calEvents = JSON.parse(localStorage.getItem('ylunnia_cal') || '{}'); } catch(e) {}
+
+function setMarkType(type) {
+  markType = type;
+  ['hidra','nutri','recons'].forEach(t => {
+    const b = document.getElementById('mark-' + t);
+    if (b) b.classList.toggle('active', t === type);
+  });
+}
+
+function changeMonth(dir) {
+  currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + dir, 1);
+  renderCal();
+}
+
+function renderCal() {
+  const DAYS  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const MONTHS= ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const headers = document.getElementById('cal-headers');
+  const grid    = document.getElementById('cal-days');
+  const label   = document.getElementById('month-label');
+  if (!headers || !grid || !label) return;
+
+  headers.innerHTML = DAYS.map(d => '<div class="cal-header">' + d + '</div>').join('');
+
+  const now  = new Date();
+  const y    = currentDate.getFullYear();
+  const m    = currentDate.getMonth();
+  label.textContent = MONTHS[m] + ' ' + y;
+
+  const first      = new Date(y, m, 1).getDay();
+  const daysInMonth= new Date(y, m + 1, 0).getDate();
+  let html = '';
+  for (let i = 0; i < first; i++) html += '<div class="cal-day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key  = y + '-' + m + '-' + d;
+    const evt  = calEvents[key];
+    const isToday = now.getFullYear() === y && now.getMonth() === m && now.getDate() === d;
+    let cls = 'cal-day';
+    if (isToday) cls += ' today';
+    else if (evt) cls += ' marked-' + evt;
+    html += '<div class="' + cls + '" onclick="toggleCalDay(' + d + ')">' + d + '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function toggleCalDay(d) {
+  const y   = currentDate.getFullYear();
+  const m   = currentDate.getMonth();
+  const key = y + '-' + m + '-' + d;
+  const NAMES = { hidra:'Hidratação', nutri:'Nutrição', recons:'Reconstrução' };
+  if (calEvents[key] === markType) {
+    delete calEvents[key];
+  } else {
+    calEvents[key] = markType;
+  }
+  localStorage.setItem('ylunnia_cal', JSON.stringify(calEvents));
+  renderCal();
+  const tip = document.getElementById('cal-tip');
+  if (tip) {
+    if (calEvents[key]) {
+      tip.style.display = 'block';
+      tip.textContent = '✓ Dia ' + d + ' marcado como ' + NAMES[calEvents[key]];
+    } else {
+      tip.style.display = 'none';
+    }
+  }
+}
+
+loadChecks();
+refreshProgress();
+refreshWeekly();
+renderCal();
+</script>
+</body>
+</html>
